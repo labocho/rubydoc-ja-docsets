@@ -1,6 +1,6 @@
 require "shellwords"
 
-AVAILABLE_VERSIONS = %w(3.1 3.2 3.3 3.4).map(&:freeze).freeze
+AVAILABLE_VERSIONS = %w(3.3 3.4 4.0).map(&:freeze).freeze
 
 def version
   @version ||= case (v = ENV.fetch("VERSION", nil))
@@ -55,13 +55,13 @@ task :generate_html => :pull do
   mkdir_p "#{outputdir}/json"
 
   database = File.expand_path("#{outputdir}/../db-#{version}")
-  stdlibtree = File.expand_path("build/doctree/refm/api/src")
-  capipaths = Dir.glob("build/doctree/refm/capi/src/*")
+  api_tree = File.expand_path("build/doctree/manual/api")
+  capi_tree = File.expand_path("build/doctree/manual/capi")
 
   bitclust = "bundle exec bitclust --database=#{database.shellescape}"
   sh "#{bitclust} init version=#{version} encoding=utf-8"
-  sh "#{bitclust} update --stdlibtree=#{stdlibtree.shellescape}"
-  sh "#{bitclust} --capi update #{capipaths.collect(&:shellescape).join(" ")}"
+  sh "#{bitclust} update --markdowntree=#{api_tree.shellescape}"
+  sh "#{bitclust} --capi update --markdowntree=#{capi_tree.shellescape}"
   sh "#{bitclust} statichtml --outputdir=#{outputdir.shellescape}"
 
   sh "echo #{sha1} > #{outputdir.shellescape}/REVISION"

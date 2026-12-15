@@ -3,7 +3,7 @@ require "sqlite3"
 require "active_record"
 require "fileutils"
 require "find"
-require "cgi"
+require "cgi/escape"
 require "pathname"
 require "yaml"
 require "shellwords"
@@ -20,6 +20,13 @@ docset = "docsets/Ruby #{version}-ja.docset"
 mkdir_p "#{docset}/Contents/Resources/Documents"
 exit $?.exitstatus unless system("cp -R html/#{version}/* #{"#{docset}/Contents/Resources/Documents".shellescape}")
 cp "#{docset}/Contents/Resources/Documents/rurema.png", "#{docset}/icon.png"
+
+# bitclust が出力する検索バーは Dash では不要 (JavaScript が無効だと動作もしない) なので隠す
+File.write("#{docset}/Contents/Resources/Documents/search.css", <<~CSS, mode: "a")
+
+  #rurema-topbar { display: none; }
+  html { scroll-padding-top: 0; }
+CSS
 
 File.write("#{docset}/Contents/Info.plist", <<~XML)
   <?xml version="1.0" encoding="UTF-8"?>
