@@ -2,7 +2,7 @@ version: 2.0
 jobs:
  build:
    docker:
-     - image: ruby:3.4.1
+     - image: ruby:4.0.10
    environment:
     LANG: C.UTF-8
    steps:
@@ -16,13 +16,14 @@ jobs:
          command: |
            apt install -y sqlite3
      - run:
-         name: gem install bundler:2.6.2
+         name: gem install bundler:4.0.20
          command: |
-           gem install bundler:2.6.2
+           gem install bundler:4.0.20
      - run:
          name: bundle install
          command: |
-           bundle install --deployment
+           bundle config set --local deployment true
+           bundle install
      - run:
          name: scripts/build_and_pull_request.rb
          command: |
